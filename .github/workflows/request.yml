@@ -199,7 +199,7 @@ jobs:
       - name: Run Scan
         if: steps.check_duplicate.outputs.duplicate != 'true'
         run: |
-          python scan.py hasilsorted
+          python scan.py hasilsorted "$DOMAIN"
           echo
           echo "Result Lists:"
           cat hosts-hasilsorted

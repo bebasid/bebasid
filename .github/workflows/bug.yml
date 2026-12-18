@@ -177,7 +177,7 @@ jobs:
           EOF
       - name: Run Scan
         run: |
-          python scan.py hasilsorted
+          python scan.py hasilsorted "$DOMAIN"
           echo
           echo "Result Lists:"
           cat hosts-hasilsorted
