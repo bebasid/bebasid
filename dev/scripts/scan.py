@@ -1,3 +1,4 @@
+import ipaddress
 import os
 import uuid
 from socket import gethostbyname_ex
@@ -35,6 +36,11 @@ from sys import argv, path
 # A copy of that license is available at https://github.com/bebasid/bebasid/blob/master/LICENSE
 #
 WILDCARD_PROBES = 3
+
+
+def public_ips(ips):
+    """Buang IP privat/internal yang tidak bisa dijangkau pengguna."""
+    return [ip for ip in ips if ipaddress.ip_address(ip).is_global]
 
 
 def resolve_ips(hostname):
@@ -79,6 +85,11 @@ def execute(file, domain=None):
             if is_wildcard_only(hostname, set(hostnameIps), domain, wildcard):
                 lenWildcard += 1
                 print("Domain {0} hanya wildcard, dilewati".format(hostname))
+                continue
+            hostnameIps = public_ips(hostnameIps)
+            if not hostnameIps:
+                lenDieHostname += 1
+                print("Domain {0} hanya punya IP privat, dilewati".format(hostname))
                 continue
             hostnameIp = hostnameIps[0]
             resultFile = open(os.path.join(path[0],"hosts-"+file), 'r')

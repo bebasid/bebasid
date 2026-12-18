@@ -28,8 +28,7 @@ jobs:
           comment: Terima kasih atas kontribusi Anda, permintaan koreksi domain Anda akan segera diterapkan.
       - name: Remove Domain
         run: |
-          sed "/$DOMAIN/d" releases/hosts > releases/hosts.tmp
-          mv releases/hosts.tmp releases/hosts
+          python dev/scripts/remove_domain.py "$DOMAIN" releases/hosts
       - name: Install Dependencies
         run: |
           sudo apt-get update

@@ -11,7 +11,9 @@ POOL = {"152.233.100.{0}".format(i) for i in range(1, 16)}
 OWN_RECORDS = {
     "static.xnxx.com": ["69.55.51.14", "69.55.51.210"],
     "researcher-data.xnxx.com": ["79.127.170.246"],
-    "plain.org": ["203.0.113.5"],
+    "plain.org": ["93.184.216.34"],
+    "internal.xnxx.com": ["10.189.10.146"],
+    "dual.xnxx.com": ["172.16.9.20", "8.8.8.8"],
 }
 
 
@@ -64,6 +66,8 @@ class ExecuteTests(unittest.TestCase):
                 "games-direct.xnxx.com",
                 "researcher-data.xnxx.com",
                 "xnxx.comwxnxxww.xnxx.com",
+                "internal.xnxx.com",
+                "dual.xnxx.com",
             ],
             "xnxx.com",
             ["xnxx.com"],
@@ -71,8 +75,9 @@ class ExecuteTests(unittest.TestCase):
         hosts = {line.split()[1] for line in result.splitlines() if line and not line.startswith("#")}
         self.assertEqual(
             hosts,
-            {"xnxx.com", "www.xnxx.com", "static.xnxx.com", "researcher-data.xnxx.com"},
+            {"xnxx.com", "www.xnxx.com", "static.xnxx.com", "researcher-data.xnxx.com", "dual.xnxx.com"},
         )
+        self.assertIn("8.8.8.8 dual.xnxx.com", result)
         self.assertIn("# [xnxx.com]", result)
 
     def test_no_domain_or_no_wildcard_keeps_everything(self):
@@ -80,7 +85,7 @@ class ExecuteTests(unittest.TestCase):
         for domain in (None, "plain.org"):
             result = self.run_scan(names, domain, ["a.plain.org"])
             self.assertIn("a.plain.org", result)
-            self.assertIn("plain.org\n", result)
+            self.assertIn("93.184.216.34 plain.org\n", result)
 
 
 if __name__ == "__main__":
