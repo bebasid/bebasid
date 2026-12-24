@@ -29359,3 +29359,15 @@
 69.55.60.226 ns2.xnxx.com
 69.55.60.222 ns1.xnxx.com
 152.233.100.2 xnxx.com
+
+# [desu.xxx]
+172.67.72.203 cdn-static.desu.xxx
+104.26.1.249 doujin.desu.xxx
+104.26.0.249 ch-img.desu.xxx
+172.67.72.203 amz-ch.desu.xxx
+104.26.1.249 igoo.desu.xxx
+104.26.0.249 www.desu.xxx
+172.67.72.203 pic.desu.xxx
+172.67.72.203 jav.desu.xxx
+104.26.1.249 igo.desu.xxx
+104.26.0.249 desu.xxx
