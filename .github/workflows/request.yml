@@ -24,19 +24,15 @@ jobs:
       - name: Check Duplicate Domain
         id: check_duplicate
         run: |
-          if grep -Fxiq -- "$DOMAIN" dev/domainlist || grep -Fqi -- "# [$DOMAIN]" releases/hosts; then
-            echo "duplicate=true" >> "$GITHUB_OUTPUT"
-            echo "Duplicate domain detected: $DOMAIN"
-          else
-            echo "duplicate=false" >> "$GITHUB_OUTPUT"
-            echo "Domain is new: $DOMAIN"
-          fi
-      - name: Close Duplicate Issue
+          duplicate=$(python dev/scripts/domain_exists.py "$DOMAIN" dev/domainlist releases/hosts)
+          echo "duplicate=$duplicate" >> "$GITHUB_OUTPUT"
+          echo "$DOMAIN duplicate: $duplicate"
+      - name: Convert Duplicate Request to Bug
         if: steps.check_duplicate.outputs.duplicate == 'true'
-        uses: peter-evans/close-issue@v3
-        with:
-          issue-number: ${{ github.event.issue.number }}
-          comment: Domain yang diminta sudah ada di daftar domain, jadi issue ini ditutup sebagai duplikat.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python dev/scripts/convert_request.py "$GITHUB_EVENT_PATH" "$DOMAIN"
       - name: Close Issue
         if: steps.check_duplicate.outputs.duplicate != 'true'
         uses: peter-evans/close-issue@v3

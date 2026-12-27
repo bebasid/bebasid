@@ -62,6 +62,21 @@ class IssueFieldTests(unittest.TestCase):
                     ))
                     self.assertEqual(domain_from_issue(body, heading), "example.com")
 
+    def test_first_of_several_headings_is_used(self):
+        headings = ("Domain atau lain", "Domain")
+        for body in (
+            "### Domain\n\nexample.com\n\n### Komentar\n\nother.com",
+            "### Domain atau lain\n\nexample.com\n\n### Komentar\n\nother.com",
+            "### Domain\n\nexample.com\n\n### Domain atau lain\n\nother.com",
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(domain_from_issue(body, *headings), "example.com")
+        with self.assertRaises(ValueError):
+            domain_from_issue(
+                "### Domain\n\nlocalhost\n\n### Domain atau lain\n\nother.com",
+                *headings,
+            )
+
     def test_missing_empty_or_multiple_domain_fields_fail(self):
         for body in (
             "### Keterangan\n\nexample.com",

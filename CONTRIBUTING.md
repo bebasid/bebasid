@@ -15,6 +15,8 @@ Untuk permintaan, koreksi, atau penghapusan domain, masukkan satu domain atau UR
 
 Domain induk ditentukan dengan Public Suffix List dari `tldextract`: `sub.example.co.id` menjadi `example.co.id`, sedangkan `sub.nama.github.io` menjadi `nama.github.io`. Pada koreksi dan penghapusan, subdomain juga menargetkan domain induk tersebut. Input yang tidak valid menghentikan workflow sebelum isu ditutup atau daftar domain diubah.
 
+Permintaan untuk domain yang sudah ada di `dev/domainlist` atau `releases/hosts` otomatis diubah menjadi laporan bug dan tetap terbuka. Entri blokir iklan (`0.0.0.0` / `127.0.0.1`) tidak dihitung.
+
 ### Membantu pengembangan / perbaikan
 1. Lakukan _fork_ pada repositori ini.
 2. Buat cabang (_branch_) baru pada repositori tersebut.
@@ -22,11 +24,11 @@ Domain induk ditentukan dengan Public Suffix List dari `tldextract`: `sub.exampl
 4. Lakukan pengujian pada perubahan / perbaikan.
 5. Ajukan _pull request_.
 
-Pengujian normalisasi domain isu:
+Pengujian skrip pemrosesan isu:
 
 ```sh
 python3 -m pip install -r dev/scripts/requirements-issue-domain.txt
-python3 -m unittest discover -s dev/scripts -p 'test_issue_domain.py' -v
+python3 -m unittest discover -s dev/scripts -p 'test_*.py' -v
 ```
 
 Versi `tldextract` dikunci di berkas requirements tersebut. Parser memakai snapshot Public Suffix List bawaan paket tanpa mengunduh daftar saat memproses isu; perbarui dependensi ini jika aturan suffix berubah.

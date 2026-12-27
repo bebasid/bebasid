@@ -38,9 +38,10 @@ def normalize_domain(value):
     return result.top_domain_under_public_suffix
 
 
-def domain_from_issue(body, heading):
+def domain_from_issue(body, *headings):
+    # The domain field comes first in every form, so the first match wins.
     match = re.search(
-        r"^### " + re.escape(heading) + r"[ \t]*\r?\n(.*?)(?=^### |\Z)",
+        r"^### (?:" + "|".join(map(re.escape, headings)) + r")[ \t]*\r?\n(.*?)(?=^### |\Z)",
         body,
         re.MULTILINE | re.DOTALL,
     )
@@ -52,11 +53,11 @@ def domain_from_issue(body, heading):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("event_path", type=Path)
-    parser.add_argument("heading", choices=("Domain", "Domain atau lain"))
+    parser.add_argument("headings", nargs="+", choices=("Domain", "Domain atau lain"))
     args = parser.parse_args()
     try:
         event = json.loads(args.event_path.read_text(encoding="utf-8"))
-        domain = domain_from_issue(event["issue"]["body"] or "", args.heading)
+        domain = domain_from_issue(event["issue"]["body"] or "", *args.headings)
     except (OSError, KeyError, ValueError) as error:
         parser.exit(1, f"Invalid issue domain: {error}\n")
     print(domain)

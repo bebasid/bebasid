@@ -1,0 +1,40 @@
+name: Request Duplicate Check
+on:
+  issues:
+    types:
+      - opened
+permissions:
+  contents: read
+  issues: write
+jobs:
+  convert_existing_request:
+    if: contains(github.event.issue.labels.*.name, 'request')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Domain Parser
+        run: python -m pip install -r dev/scripts/requirements-issue-domain.txt
+      - name: Check Domain
+        id: check
+        run: |
+          # Input tidak valid dibiarkan untuk diperiksa maintainer
+          if ! domain=$(python dev/scripts/issue_domain.py "$GITHUB_EVENT_PATH" "Domain"); then
+            echo "::notice::Domain tidak dapat dibaca, issue tidak diubah."
+            exit 0
+          fi
+          exists=$(python dev/scripts/domain_exists.py "$domain" dev/domainlist releases/hosts)
+          echo "domain=$domain" >> "$GITHUB_OUTPUT"
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          echo "$domain exists: $exists"
+      - name: Convert Request to Bug
+        if: steps.check.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DOMAIN: ${{ steps.check.outputs.domain }}
+        run: python dev/scripts/convert_request.py "$GITHUB_EVENT_PATH" "$DOMAIN"
